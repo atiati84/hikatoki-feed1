@@ -42,7 +42,7 @@ FEEDS = [
     {
         "match": "hakafu-new-feed",
         "key": "hakafu-new",
-        "keywords": ["博富", "dottolone", "🧪🪙", "ザンフェオ", "博潘"],
+        "keywords": ["博富", "ザンフェオ", "🧪🪙", "dottolone", "博潘"],
         "sort": "new",
         "novel": False,
         "search_pages": 3,
