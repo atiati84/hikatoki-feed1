@@ -19,7 +19,7 @@ FEED_DID = f"did:web:{SERVICE_URL}"
 BAD_WORDS = [
     "母畜", "野裸", "天体", "鸡巴", "射精", "打飞机",
     "黄推", "傻逼", "裸聊", "暗河传", "bandcamp",
-    "#dottolings","#furry","#webttore","#birdttore","#yumeship","#yumesona","#piettore","OC",
+    "#dottolings","#furry","#webttore","#birdttore","#yumeship","#yumesona","#piettore",
 ]
 
 # --- フィード設定 ---
@@ -60,6 +60,14 @@ FEEDS = [
         # 離れた場所に絵文字が2つあるだけの投稿は拾わない。
         "image_patterns": [r"🧪\s*[+＋]\s*🪙", r"🪙\s*[+＋]\s*🧪"],#記号が化けるのかも？
         "image_pattern_search_terms": ["🧪+🪙", "🪙+🧪"],
+        # 画像だけ拾う経路で除外する表記（夢絵・オリキャラなど）。
+        # 通常キーワード（博富など）で拾った投稿には適用しません。
+        # OCは単語として独立している場合だけ除外し、rock等には反応しません。
+        "image_exclude_patterns": [
+            r"(?<![A-Za-z])#?OC(?![A-Za-z])",
+            r"夢絵|夢主|夢女子|オリキャラ",
+        ],
+
         "sort": "new",
         "novel": False,
         "search_pages": 3,
@@ -236,6 +244,10 @@ def get_all_filtered_posts(feed_config):
         re.compile(pattern)
         for pattern in feed_config.get("image_patterns", [])
     ]
+    image_exclude_patterns = [
+        re.compile(pattern, re.IGNORECASE)
+        for pattern in feed_config.get("image_exclude_patterns", [])
+    ]
     result = []
 
     for post in candidates.values():
@@ -252,6 +264,12 @@ def get_all_filtered_posts(feed_config):
             or any(pattern.search(text) for pattern in image_patterns)
         )
         if not (normal_match or image_match):
+            continue
+        # 夢絵・OCなどの除外は、画像だけ拾う経路にだけ適用する。
+        # 博富など通常キーワードで拾った投稿は、そのまま残す。
+        if not normal_match and any(
+            pattern.search(text) for pattern in image_exclude_patterns
+        ):
             continue
 
         if feed_config["novel"]:
