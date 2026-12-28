@@ -15,9 +15,10 @@ SERVICE_URL = "hikatoki-feed1.onrender.com"
 FEED_DID = f"did:web:{SERVICE_URL}"
 
 # 除外ワード（共通）
+#博富関連→"#dottolings","#furry","#webttore",
 BAD_WORDS = [
     "母畜", "野裸", "天体", "鸡巴", "射精", "打飞机",
-    "黄推", "傻逼", "裸聊", "暗河传", "bandcamp","#dottolings",
+    "黄推", "傻逼", "裸聊", "暗河传", "bandcamp","#dottolings","#furry","#webttore",
 ]
 
 # --- フィード設定 ---
@@ -56,7 +57,7 @@ FEEDS = [
         "image_keywords": ["#Dottore", "#Pantalone"],
         # コンビ・バディ表記（🧪+🪙 / 🪙+🧪）は画像付きだけ拾う。
         # 離れた場所に絵文字が2つあるだけの投稿は拾わない。
-        "image_patterns": [r"🧪\s*[+＋]\s*🪙", r"🪙\s*[+＋]\s*🧪"],
+        "image_patterns": [r"🧪\s*[+＋]\s*🪙", r"🪙\s*[+＋]\s*🧪"],#記号が化けるのかも？
         "image_pattern_search_terms": ["🧪+🪙", "🪙+🧪"],
         "sort": "new",
         "novel": False,
