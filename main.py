@@ -40,6 +40,14 @@ FEEDS = [
         "search_pages": 3,
     },
     {
+        "match": "hakafu-new-feed",
+        "key": "hakafu-new",
+        "keywords": ["博富", "dottolone", "🧪🪙", "ザンフェオ", "博潘"],
+        "sort": "new",
+        "novel": False,
+        "search_pages": 3,
+    },
+    {
         "match": "hikatoki-new",
         "key": "hikatoki",
         "keywords": ["ヒカトキ", "hktk", "유진시우", "光时"],
