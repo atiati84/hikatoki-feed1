@@ -19,7 +19,7 @@ FEED_DID = f"did:web:{SERVICE_URL}"
 BAD_WORDS = [
     "母畜", "野裸", "天体", "鸡巴", "射精", "打飞机",
     "黄推", "傻逼", "裸聊", "暗河传", "bandcamp",
-    "#dottolings","#furry","#webttore","#birdttore","#yumeship","#yumesona","#piettore",
+    "#dottolings","#furry","#webttore","#birdttore","#yumeship","#yumesona","#piettore","bridettore","dottolings","kittyttore","panttore",
 ]
 
 # --- フィード設定 ---
@@ -67,7 +67,6 @@ FEEDS = [
             r"(?<![A-Za-z])#?OC(?![A-Za-z])",
             r"夢絵|夢主|夢女子|オリキャラ",
         ],
-
         "sort": "new",
         "novel": False,
         "search_pages": 3,
