@@ -15,10 +15,11 @@ SERVICE_URL = "hikatoki-feed1.onrender.com"
 FEED_DID = f"did:web:{SERVICE_URL}"
 
 # 除外ワード（共通）
-#博富関連→"#dottolings","#furry","#webttore","#birdttore",
+#博富関連→"#dottolings","#furry","#webttore","#birdttore",～
 BAD_WORDS = [
     "母畜", "野裸", "天体", "鸡巴", "射精", "打飞机",
-    "黄推", "傻逼", "裸聊", "暗河传", "bandcamp","#dottolings","#furry","#webttore","#birdttore",
+    "黄推", "傻逼", "裸聊", "暗河传", "bandcamp",
+    "#dottolings","#furry","#webttore","#birdttore","#yumeship","#yumesona","#piettore",
 ]
 
 # --- フィード設定 ---
