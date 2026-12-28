@@ -19,7 +19,7 @@ FEED_DID = f"did:web:{SERVICE_URL}"
 BAD_WORDS = [
     "母畜", "野裸", "天体", "鸡巴", "射精", "打飞机",
     "黄推", "傻逼", "裸聊", "暗河传", "bandcamp",
-    "#dottolings","#furry","#webttore","#birdttore","#yumeship","#yumesona","#piettore","bridettore","dottolings","kittyttore","panttore",
+    "#dottolings","#furry","#webttore","#birdttore","#piettore","bridettore","dottolings","kittyttore","panttore",
 ]
 
 # --- フィード設定 ---
@@ -54,8 +54,8 @@ FEEDS = [
         "key": "hakafu-new",
         #↓抽出語群。画像+文字ALL
         "keywords": ["博富", "dottolone", "🧪🪙", "ザンフェオ", "博潘"],
-        # 画像付き投稿だけを拾う言葉。片方のハッシュタグだけでも拾う。
-        "image_keywords": ["#Dottore", "#Pantalone"],
+        # ↓画像付き投稿だけを拾う言葉。片方のハッシュタグだけでも拾うようにしたけどエグイ画像が拾われまくるので一時停止
+        # "image_keywords": ["#Dottore", "#Pantalone"], 
         # コンビ・バディ表記（🧪+🪙 / 🪙+🧪）は画像付きだけ拾う。
         # 離れた場所に絵文字が2つあるだけの投稿は拾わない。
         "image_patterns": [r"🧪\s*[+＋]\s*🪙", r"🪙\s*[+＋]\s*🧪"],#記号が化けるのかも？
@@ -65,7 +65,7 @@ FEEDS = [
         # OCは単語として独立している場合だけ除外し、rock等には反応しません。
         "image_exclude_patterns": [
             r"(?<![A-Za-z])#?OC(?![A-Za-z])",
-            r"夢絵|夢主|夢女子|オリキャラ",
+            r"夢絵|夢主|夢女子|オリキャラ|yumeship|yumesona",
         ],
         "sort": "new",
         "novel": False,
