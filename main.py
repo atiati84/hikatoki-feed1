@@ -40,17 +40,24 @@ FEEDS = [
         "search_pages": 3,
     },
     {
-        "match": "hakafu-new-feed",
-        "key": "hakafu-new",
-        "keywords": ["博富", "ザンフェオ", "🧪🪙", "dottolone", "博潘"],
+        "match": "hikatoki-new",
+        "key": "hikatoki",
+        "keywords": ["ヒカトキ", "hktk", "유진시우", "光时"],
         "sort": "new",
         "novel": False,
         "search_pages": 3,
     },
     {
-        "match": "hikatoki-new",
-        "key": "hikatoki",
-        "keywords": ["ヒカトキ", "hktk", "유진시우", "光时"],
+        "match": "hakafu-new-feed",
+        "key": "hakafu-new",
+        #↓抽出語群。画像+文字ALL
+        "keywords": ["博富", "dottolone", "🧪🪙", "ザンフェオ", "博潘"],
+        # 画像付き投稿だけを拾う言葉。片方のハッシュタグだけでも拾う。
+        "image_keywords": ["#Dottore", "#Pantalone"],
+        # コンビ・バディ表記（🧪+🪙 / 🪙+🧪）は画像付きだけ拾う。
+        # 離れた場所に絵文字が2つあるだけの投稿は拾わない。
+        "image_patterns": [r"🧪\s*[+＋]\s*🪙", r"🪙\s*[+＋]\s*🧪"],
+        "image_pattern_search_terms": ["🧪+🪙", "🪙+🧪"],
         "sort": "new",
         "novel": False,
         "search_pages": 3,
@@ -124,6 +131,24 @@ def collect_alt_text(value, found=None):
     return found
 
 
+def has_image(post):
+    """投稿に画像が付いているか（引用先の画像は数えない）。"""
+    embed = getattr(post.record, "embed", None)
+    if embed is None:
+        return False
+    # 通常の画像投稿
+    images = getattr(embed, "images", None)
+    if isinstance(images, (list, tuple)) and images:
+        return True
+    # 画像＋引用（recordWithMedia）の場合は media 側を見る
+    media = getattr(embed, "media", None)
+    if media is not None:
+        media_images = getattr(media, "images", None)
+        if isinstance(media_images, (list, tuple)) and media_images:
+            return True
+    return False
+
+
 def searchable_text(post):
     record = post.record
     parts = [getattr(record, "text", "") or ""]
@@ -180,17 +205,35 @@ def get_all_filtered_posts(feed_config):
     # キーワード同士は同時に検索する。Bluesky側の待ち時間（約10秒）に
     # 引っかからないよう、1つずつ順番に検索しない。
     candidates = {}
-    keywords = feed_config["keywords"]
-    with ThreadPoolExecutor(max_workers=min(4, len(keywords))) as pool:
+    # 通常キーワードに加え、画像だけ拾う言葉も検索対象にする
+    search_terms = list(feed_config["keywords"])
+    search_terms.extend(feed_config.get("image_keywords", []))
+    for group in feed_config.get("image_keyword_groups", []):
+        search_terms.extend(group)
+    search_terms.extend(feed_config.get("image_pattern_search_terms", []))
+    search_terms = list(dict.fromkeys(search_terms))  # 重複を除く
+    with ThreadPoolExecutor(max_workers=min(4, len(search_terms))) as pool:
         results = pool.map(
             lambda word: search_keyword(word, feed_config["search_pages"]),
-            keywords,
+            search_terms,
         )
         for posts in results:
             for post in posts:
+                # URIで重複を除くので、同じ投稿が2回出ることはない
                 candidates[post.uri] = post
 
     keywords = [word.lower() for word in feed_config["keywords"]]
+    image_keywords = [
+        word.lower() for word in feed_config.get("image_keywords", [])
+    ]
+    image_groups = [
+        [word.lower() for word in group]
+        for group in feed_config.get("image_keyword_groups", [])
+    ]
+    image_patterns = [
+        re.compile(pattern)
+        for pattern in feed_config.get("image_patterns", [])
+    ]
     result = []
 
     for post in candidates.values():
@@ -198,7 +241,15 @@ def get_all_filtered_posts(feed_config):
 
         if any(bad_word.lower() in text for bad_word in BAD_WORDS):
             continue
-        if not any(word in text for word in keywords):
+        normal_match = any(word in text for word in keywords)
+        image_match = has_image(post) and (
+            any(word in text for word in image_keywords)
+            or any(
+                all(word in text for word in group) for group in image_groups
+            )
+            or any(pattern.search(text) for pattern in image_patterns)
+        )
+        if not (normal_match or image_match):
             continue
 
         if feed_config["novel"]:
